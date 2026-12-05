@@ -151,6 +151,8 @@ export async function createWorkerStream(
           }
           return
         }
+        // The pool reports worker failures through lease.signal; the client
+        // only needs its own failure listeners for dedicated workers.
         if (worker.addEventListener && (!lease || worker.removeEventListener)) {
           const onMessage = (event: MessageEvent | ErrorEvent) =>
             message((event as MessageEvent).data)
@@ -162,8 +164,10 @@ export async function createWorkerStream(
             ['error', onError],
             ['messageerror', onMessageError],
           ] as const) {
-            worker.addEventListener(event, listener)
-            remove.push(() => worker!.removeEventListener?.(event, listener))
+            if (!lease || event === 'message') {
+              worker.addEventListener(event, listener)
+              remove.push(() => worker!.removeEventListener?.(event, listener))
+            }
           }
         } else if (worker.on) {
           const onError = (error: unknown) => fail(error)
@@ -175,8 +179,10 @@ export async function createWorkerStream(
             ['exit', onExit],
             ['messageerror', onMessageError],
           ] as const) {
-            worker.on(event, listener)
-            remove.push(() => worker!.off?.(event, listener))
+            if (!lease || event === 'message') {
+              worker.on(event, listener)
+              remove.push(() => worker!.off?.(event, listener))
+            }
           }
         } else {
           fail(new TypeError('Invalid compression worker'))

@@ -1,5 +1,4 @@
 import {
-  joinChunks,
   snapshot,
   viewOf,
   type BinaryInput,
@@ -9,7 +8,7 @@ import {
 import { yieldToHost } from './flow.js'
 import { loadZstdModule, type ZstdModule } from './zstd-module.js'
 import { ZstdProcessor, compressionLevel, includeContentSize } from './zstd-processor.js'
-import { KnownBufferOutput } from './buffer-output.js'
+import { BufferOutput } from './buffer-output.js'
 
 const chunkBytes = 65536
 
@@ -19,20 +18,21 @@ function bufferOutput(
   input: Uint8Array<ArrayBufferLike>,
   options: ParsedOptions,
 ) {
-  if (operation !== 'decompress') {
-    return
+  let knownSize: number | undefined
+  if (operation === 'decompress') {
+    const prefix = input.subarray(0, 18)
+    const pointer = module._codec_buffer_input()
+    module.HEAPU8.set(prefix, pointer)
+    const size = module._codec_frame_content_size(pointer, prefix.byteLength)
+    if (
+      Number.isSafeInteger(size) &&
+      size >= 1024 * 1024 &&
+      size <= Math.min(options.maxOutputBytes, 256 * 1024 * 1024)
+    ) {
+      knownSize = size
+    }
   }
-  const prefix = input.subarray(0, 18)
-  const pointer = module._codec_buffer_input()
-  module.HEAPU8.set(prefix, pointer)
-  const knownSize = module._codec_frame_content_size(pointer, prefix.byteLength)
-  if (
-    Number.isSafeInteger(knownSize) &&
-    knownSize >= 1024 * 1024 &&
-    knownSize <= Math.min(options.maxOutputBytes, 256 * 1024 * 1024)
-  ) {
-    return new KnownBufferOutput(knownSize, options.maxOutputBytes)
-  }
+  return new BufferOutput(options.maxOutputBytes, knownSize)
 }
 
 /** One bounded synchronous call. Larger/complex frames use the processor below. */
@@ -176,10 +176,8 @@ async function collectZstdBuffer(
     options,
     operation === 'compress' ? input.byteLength : undefined,
     true,
-    !output,
+    false,
   )
-  const chunks: Uint8Array<ArrayBuffer>[] = []
-  let size = 0
   let sliceStarted = performance.now()
   try {
     for (const outputs of [
@@ -188,15 +186,7 @@ async function collectZstdBuffer(
     ]) {
       for (const chunk of outputs) {
         if (chunk) {
-          size += chunk.byteLength
-          if (size > options.maxOutputBytes) {
-            throw new RangeError('Output exceeds maxOutputBytes')
-          }
-          if (output) {
-            output.append(chunk)
-          } else {
-            chunks.push(chunk)
-          }
+          output.append(chunk)
         }
         if (performance.now() - sliceStarted >= 5) {
           await yieldToHost()
@@ -205,9 +195,9 @@ async function collectZstdBuffer(
       }
     }
     options.signal?.throwIfAborted()
-    return output ? output.finish() : joinChunks(chunks, size)
+    return output.finish()
   } finally {
-    output?.clear()
+    output.clear()
     processor.close()
   }
 }
@@ -246,10 +236,8 @@ export async function prepareZstdBuffers(compression: ParsedOptions, decompressi
       options,
       operation === 'compress' ? view.byteLength : undefined,
       true,
-      !output,
+      false,
     )
-    const chunks: Uint8Array<ArrayBuffer>[] = []
-    let size = 0
     try {
       for (const outputs of [
         processor.process(view, false),
@@ -259,20 +247,12 @@ export async function prepareZstdBuffers(compression: ParsedOptions, decompressi
           if (!chunk) {
             continue
           }
-          size += chunk.byteLength
-          if (size > options.maxOutputBytes) {
-            throw new RangeError('Output exceeds maxOutputBytes')
-          }
-          if (output) {
-            output.append(chunk)
-          } else {
-            chunks.push(chunk)
-          }
+          output.append(chunk)
         }
       }
-      return output ? output.finish() : joinChunks(chunks, size)
+      return output.finish()
     } finally {
-      output?.clear()
+      output.clear()
       processor.close()
     }
   }

@@ -159,6 +159,38 @@ test('message deserialization errors replace active and idle Node workers', asyn
   }
 })
 
+test('active worker errors and exits reject both stream ends and recover queued work', async () => {
+  const { pool, workers, options } = trackedPool()
+  try {
+    for (const event of ['error', 'exit']) {
+      const pair = await lib.createCompressionStream(options)
+      const worker = workers.at(-1)
+      for (const name of ['error', 'exit', 'messageerror']) {
+        assert.equal(worker.listenerCount(name), 1)
+      }
+      const count = workers.length
+      const reader = pair.readable.getReader()
+      const writer = pair.writable.getWriter()
+      const reason = new Error('active worker failed')
+      const matches = (error) =>
+        event === 'error' ? error === reason : /worker.*exited.*1/i.test(error.message)
+      const failures = [
+        assert.rejects(reader.read(), matches),
+        assert.rejects(writer.closed, matches),
+      ]
+      const queued = lib.compress(input, options)
+      worker.emit(event, event === 'error' ? reason : 1)
+      await Promise.all(failures)
+      reader.releaseLock()
+      writer.releaseLock()
+      assert.deepEqual(await lib.decompress(await queued, options), input)
+      assert.equal(workers.length, count + 1)
+    }
+  } finally {
+    await pool.close()
+  }
+})
+
 test('queued worker operations capture mutable asset URLs before initialization', async () => {
   const { pool, options } = trackedPool()
   try {

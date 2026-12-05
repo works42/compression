@@ -78,6 +78,57 @@ test('pooled admission preserves rejected ownership and recovers after queued ca
   ).toBe(true)
 })
 
+test('pooled browser worker failures reject both stream ends and recover queued work', async ({
+  page,
+}) => {
+  await page.goto(origin)
+  await page.waitForFunction(() => window.library)
+  expect(
+    await page.evaluate(async () => {
+      const lib = window.library
+      const workers = []
+      const pool = lib.createWorkerPool({
+        workerFactory() {
+          const worker = new Worker('/dist/worker.js', { type: 'module' })
+          workers.push(worker)
+          return worker
+        },
+      })
+      const options = { format: 'zstd', execution: 'worker', workerPool: pool }
+      try {
+        for (const event of ['error', 'messageerror']) {
+          const pair = await lib.createCompressionStream(options)
+          const count = workers.length
+          const reader = pair.readable.getReader()
+          const writer = pair.writable.getWriter()
+          const fails = (pending) =>
+            pending.then(
+              () => false,
+              (error) => error instanceof Error,
+            )
+          const failures = [fails(reader.read()), fails(writer.closed)]
+          const queued = lib.compress(new Uint8Array([1, 2, 3]), options)
+          workers
+            .at(-1)
+            .dispatchEvent(
+              event === 'error'
+                ? new ErrorEvent(event, { message: 'active worker failed' })
+                : new MessageEvent(event),
+            )
+          if (!(await Promise.all(failures)).every(Boolean)) return false
+          reader.releaseLock()
+          writer.releaseLock()
+          const restored = await lib.decompress(await queued, options)
+          if (restored.join(',') !== '1,2,3' || workers.length !== count + 1) return false
+        }
+        return true
+      } finally {
+        await pool.close()
+      }
+    }),
+  ).toBe(true)
+})
+
 test.beforeAll(async () => {
   test.setTimeout(120_000)
   directory = await mkdtemp(join(tmpdir(), 'compression-test-'))

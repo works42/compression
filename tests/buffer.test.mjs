@@ -345,6 +345,41 @@ test('large known/unknown/concatenated frames preserve exact fixed owned bytes a
   }
 })
 
+test('invalid frame sizes do not cause full advertised output allocations', async () => {
+  const MiB = 1024 ** 2
+  const original = zstdCompressSync(new Uint8Array(MiB))
+  // Turn the single-segment frame into one with a 1 MiB window and a false size.
+  assert.equal(original[4] & 0xe0, 0xa0)
+  const frame = new Uint8Array(original.length + 1)
+  frame.set(original.subarray(0, 4))
+  frame[4] = original[4] & ~0x20
+  frame[5] = 0x50
+  new DataView(frame.buffer).setUint32(6, 256 * MiB, true)
+  frame.set(original.subarray(9), 10)
+  assert.throws(() => zstdDecompressSync(frame))
+
+  const codec = await lib.createZstdCodec()
+  const constructor = globalThis.Uint8Array
+  let largest = 0
+  globalThis.Uint8Array = new Proxy(constructor, {
+    construct(target, args) {
+      if (typeof args[0] === 'number') largest = Math.max(largest, args[0])
+      return Reflect.construct(target, args)
+    },
+  })
+  try {
+    for (const decode of [() => lib.decompress(frame, options), () => codec.decompress(frame)]) {
+      largest = 0
+      await assert.rejects(async () => decode(), /corrupt/i)
+      assert(largest > 0, 'Expected to observe output allocations')
+      assert(largest < 16 * MiB, `Invalid input caused a ${largest}-byte allocation`)
+    }
+  } finally {
+    globalThis.Uint8Array = constructor
+  }
+  assert.deepEqual(codec.decompress(original), new Uint8Array(MiB))
+})
+
 test('native and Worker buffer collectors retain complete output and byte limits', async () => {
   const plain = new Uint8Array(2 * 1024 ** 2 + 11)
   randomFillSync(plain)
