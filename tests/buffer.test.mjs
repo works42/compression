@@ -397,3 +397,29 @@ test('native and Worker buffer collectors retain complete output and byte limits
     }
   }
 })
+
+test('bounded buffers and incremental fallback agree across the 1 MiB boundary', async () => {
+  const codec = await lib.createZstdCodec()
+  for (const size of [1048575, 1048576, 1048577]) {
+    for (const plain of [randomFillSync(new Uint8Array(size)), new Uint8Array(size).fill(65)]) {
+      const packed = await lib.compress(plain, options)
+      assert.deepEqual(packed, codec.compress(plain))
+      assert.deepEqual(zstdDecompressSync(packed), Buffer.from(plain))
+      for (const frame of [packed, zstdCompressSync(plain)]) {
+        assert.deepEqual(codec.decompress(frame), plain)
+        assert.deepEqual(await lib.decompress(frame, { ...options, maxOutputBytes: size }), plain)
+        await assert.rejects(
+          lib.decompress(frame, { ...options, maxOutputBytes: size - 1 }),
+          RangeError,
+        )
+        await assert.rejects(
+          lib.decompress(frame, { ...options, maxWindowLog: 10 }),
+          /too much memory/,
+        )
+      }
+      const damaged = packed.slice()
+      damaged[damaged.length - 1] ^= 1
+      await assert.rejects(lib.decompress(damaged, options), /checksum/i)
+    }
+  }
+})

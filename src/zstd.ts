@@ -10,7 +10,8 @@ import { loadZstdModule, type ZstdModule } from './zstd-module.js'
 import { ZstdProcessor, compressionLevel, includeContentSize } from './zstd-processor.js'
 import { BufferOutput } from './buffer-output.js'
 
-const chunkBytes = 65536
+// Keep synchronous work bounded, including expansion of frames without a size.
+const maxBufferBytes = 1024 * 1024
 
 function bufferOutput(
   module: ZstdModule,
@@ -36,34 +37,55 @@ function bufferOutput(
 }
 
 /** One bounded synchronous call. Larger/complex frames use the processor below. */
-function smallBuffer(
+function boundedBuffer(
   module: ZstdModule,
   operation: Operation,
   input: Uint8Array<ArrayBufferLike>,
   options: ParsedOptions,
 ): Uint8Array<ArrayBuffer> | undefined {
-  const inputCapacity = operation === 'compress' ? module._codec_buffer_capacity() : chunkBytes
-  if (input.byteLength > inputCapacity) {
-    return
-  }
+  const length = input.byteLength
   const level = options.level ?? 3
-  const source = module._codec_buffer_input()
-  const output = module._codec_buffer_output()
+  const compress = operation === 'compress'
+  const staticBytes = module._codec_buffer_capacity()
+  if (length > staticBytes) {
+    // Keep expensive compression settings on the cooperative incremental path.
+    if (compress) {
+      if (length > maxBufferBytes || level > 3 || options.dictionary?.length) return
+    } else if (length > module._codec_buffer_bound(maxBufferBytes)) {
+      return
+    }
+  }
+  let source = module._codec_buffer_input()
+  let output = module._codec_buffer_output()
   let dictionary = 0
+  let temporaryInput = 0
+  let temporaryOutput = 0
   try {
+    // Keep the small static scratch area. Allocate extra space only for this call.
+    if (length > staticBytes) {
+      temporaryInput = module._malloc(length)
+      if (!temporaryInput) return
+      source = temporaryInput
+    }
     module.HEAPU8.set(input, source)
     let capacity: number
-    if (operation === 'compress') {
-      capacity = module._codec_buffer_bound(input.byteLength)
+    if (compress) {
+      capacity = module._codec_buffer_bound(length)
     } else {
-      const size = module._codec_buffer_size(source, input.byteLength, options.maxWindowLog ?? 27)
-      if (size === -2) {
-        return
-      }
+      const size = module._codec_buffer_size(source, length, options.maxWindowLog ?? 27)
+      if (size === -2 || size > maxBufferBytes) return
       if (size >= 0 && size > options.maxOutputBytes) {
         throw new RangeError('Output exceeds maxOutputBytes')
       }
-      capacity = Math.min(size < 0 ? chunkBytes : size, options.maxOutputBytes)
+      // A very small unknown-size frame can still expand arbitrarily. Fall back
+      // to streaming on overflow instead of reserving a large buffer up front.
+      const estimate = Math.min(maxBufferBytes, Math.max(staticBytes, length * 16))
+      capacity = Math.min(size < 0 ? estimate : size, options.maxOutputBytes)
+    }
+    if (compress ? length > staticBytes : capacity > staticBytes) {
+      temporaryOutput = module._malloc(capacity)
+      if (!temporaryOutput) return
+      output = temporaryOutput
     }
     const dictionarySize = options.dictionary?.byteLength ?? 0
     if (dictionarySize) {
@@ -94,9 +116,8 @@ function smallBuffer(
             dictionary,
             dictionarySize,
           )
-    if (size === -2) {
-      return
-    } // An unknown-size frame may expand beyond the bounded output buffer.
+    // An unknown-size frame may expand beyond the bounded output buffer.
+    if (size === -2) return
     if (size < 0) {
       throw new Error(module.UTF8ToString(module._codec_error()))
     }
@@ -105,9 +126,9 @@ function smallBuffer(
     }
     return module.HEAPU8.slice(output, output + size)
   } finally {
-    if (dictionary) {
-      module._free(dictionary)
-    }
+    if (dictionary) module._free(dictionary)
+    if (temporaryOutput) module._free(temporaryOutput)
+    if (temporaryInput) module._free(temporaryInput)
   }
 }
 
@@ -130,7 +151,7 @@ export function runZstdBuffer(
       const fast =
         source.buffer === module.HEAPU8.buffer
           ? undefined
-          : smallBuffer(module, operation, source, options)
+          : boundedBuffer(module, operation, source, options)
       if (fast !== undefined) {
         return options.signal
           ? Promise.resolve().then(() => {
@@ -164,7 +185,7 @@ async function collectZstdBuffer(
     if (operation === 'compress') {
       compressionLevel(module, options)
     }
-    const fast = smallBuffer(module, operation, input, options)
+    const fast = boundedBuffer(module, operation, input, options)
     if (fast !== undefined) {
       return fast
     }
@@ -206,58 +227,62 @@ export async function prepareZstdBuffers(compression: ParsedOptions, decompressi
   const module = await loadZstdModule(compression)
   compression.signal?.throwIfAborted()
   compression.level = compressionLevel(module, compression)
-  function run(
-    operation: Operation,
-    input: BinaryInput,
-    options: ParsedOptions,
-  ): Uint8Array<ArrayBuffer> {
-    options.signal?.throwIfAborted()
-    const supplied = viewOf(input)
-    // WASM allocation can grow/detach its old heap, including caller views.
-    const view = supplied.buffer === module.HEAPU8.buffer ? new Uint8Array(supplied) : supplied
-    if (view.byteLength > options.maxInputBytes) {
-      throw new RangeError('Input exceeds maxInputBytes')
-    }
-    if (
-      operation === 'compress' &&
-      typeof options.contentSize === 'number' &&
-      options.contentSize !== view.byteLength
-    ) {
-      throw new RangeError('Input length does not match contentSize')
-    }
-    const fast = smallBuffer(module, operation, view, options)
-    if (fast !== undefined) {
-      return fast
-    }
-    const output = bufferOutput(module, operation, view, options)
-    const processor = new ZstdProcessor(
-      module,
-      operation,
-      options,
-      operation === 'compress' ? view.byteLength : undefined,
-      true,
-      false,
-    )
-    try {
-      for (const outputs of [
-        processor.process(view, false),
-        processor.process(new Uint8Array(), true),
-      ]) {
-        for (const chunk of outputs) {
-          if (!chunk) {
-            continue
-          }
-          output.append(chunk)
-        }
-      }
-      return output.finish()
-    } finally {
-      output.clear()
-      processor.close()
-    }
-  }
   return {
-    compress: (input: BinaryInput) => run('compress', input, compression),
-    decompress: (input: BinaryInput) => run('decompress', input, decompression),
+    compress: (input: BinaryInput) => runSyncZstdBuffer(module, 'compress', input, compression),
+    decompress: (input: BinaryInput) =>
+      runSyncZstdBuffer(module, 'decompress', input, decompression),
+  }
+}
+
+/** Caller has initialized the module and validated the level. */
+export function runSyncZstdBuffer(
+  module: ZstdModule,
+  operation: Operation,
+  input: BinaryInput,
+  options: ParsedOptions,
+): Uint8Array<ArrayBuffer> {
+  options.signal?.throwIfAborted()
+  const supplied = viewOf(input)
+  // WASM allocation can grow/detach its old heap, including caller views.
+  const view = supplied.buffer === module.HEAPU8.buffer ? new Uint8Array(supplied) : supplied
+  if (view.byteLength > options.maxInputBytes) {
+    throw new RangeError('Input exceeds maxInputBytes')
+  }
+  if (
+    operation === 'compress' &&
+    typeof options.contentSize === 'number' &&
+    options.contentSize !== view.byteLength
+  ) {
+    throw new RangeError('Input length does not match contentSize')
+  }
+  const fast = boundedBuffer(module, operation, view, options)
+  if (fast !== undefined) {
+    return fast
+  }
+  const output = bufferOutput(module, operation, view, options)
+  const processor = new ZstdProcessor(
+    module,
+    operation,
+    options,
+    operation === 'compress' ? view.byteLength : undefined,
+    true,
+    false,
+  )
+  try {
+    for (const outputs of [
+      processor.process(view, false),
+      processor.process(new Uint8Array(), true),
+    ]) {
+      for (const chunk of outputs) {
+        if (!chunk) {
+          continue
+        }
+        output.append(chunk)
+      }
+    }
+    return output.finish()
+  } finally {
+    output.clear()
+    processor.close()
   }
 }

@@ -5,16 +5,17 @@ import { createZstdStepProcessor } from './zstd-processor.js'
 export async function createDirectStream(
   operation: Operation,
   options: ParsedOptions,
+  { ownedInput = false }: { ownedInput?: boolean } = {},
 ): Promise<ByteStream> {
   options.signal?.throwIfAborted()
   if (options.format === 'zstd') {
     return processorStream(await createZstdStepProcessor(operation, options), options)
   }
-  return manageStream(createNativeStream(operation, options.format), options)
+  return manageStream(createNativeStream(operation, options.format), options, { ownedInput })
 }
 
 /** Raw native backend; its caller owns limits, input snapshots and teardown. */
-export function createNativeStream(
+function createNativeStream(
   operation: Operation,
   format: Exclude<CompressionFormat, 'zstd'>,
 ): ByteStream {

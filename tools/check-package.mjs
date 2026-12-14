@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { copyFile, mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -68,6 +68,9 @@ try {
   assert.equal(manifest.exports['./wasm/*'], './dist/wasm/*')
   assert.equal(manifest.publishConfig.access, 'public')
   assert.equal(Object.keys(manifest.dependencies ?? {}).length, 0)
+  if (process.env.COMPRESSION_TARBALL) {
+    await copyFile(join(temporary, packed.filename), process.env.COMPRESSION_TARBALL)
+  }
   console.log(
     `Package contents verified: ${files.length} files, ${packed.size} tarball bytes, ${packed.unpackedSize} unpacked bytes`,
   )

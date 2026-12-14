@@ -5,7 +5,13 @@ import type { BinaryInput, ByteStream, ParsedOptions } from './options.js'
 export function manageStream(
   pair: ByteStream,
   options: ParsedOptions,
-  onFinish: (failed: boolean) => void = () => {},
+  {
+    onFinish,
+    ownedInput,
+  }: {
+    onFinish?: (failed: boolean) => void
+    ownedInput?: boolean
+  } = {},
 ): ByteStream {
   const reader = pair.readable.getReader()
   const writer = pair.writable.getWriter()
@@ -31,7 +37,7 @@ export function manageStream(
     }
     finished = true
     options.signal?.removeEventListener('abort', abort)
-    onFinish(failed)
+    onFinish?.(failed)
   }
   const fail = (reason: unknown) => {
     if (finished) {
@@ -111,7 +117,8 @@ export function manageStream(
           }
           // A queued write follows standard stream ownership: keep its bytes stable
           // until write() resolves. No caller buffer is ever detached here.
-          await waitForWrite(writer.write(snapshot(view)))
+          // Buffer snapshots and transferred chunks are already isolated.
+          await waitForWrite(writer.write(ownedInput ? view : snapshot(view)))
         } catch (error) {
           fail(error)
           throw error
@@ -245,7 +252,7 @@ export function processorStream(processor: StepProcessor, options: ParsedOptions
       }
     } catch (error) {
       fail(error)
-      throw failed ? failure : error
+      throw error
     }
   }
   const readable = new ReadableStream<Uint8Array<ArrayBuffer>>(

@@ -7,7 +7,6 @@
 #include <zstd_errors.h>
 
 /* Scratch buffers bound each WASM call, not the size of a stream or frame. */
-#define CHUNK_BYTES (64U * 1024U)
 #define INPUT_BYTES (128U * 1024U)
 #define OUTPUT_BYTES (64U * 1024U)
 #define BUFFER_BYTES (128U * 1024U)
@@ -133,7 +132,8 @@ int codec_buffer_size(const void *input, size_t size, int window_log) {
   if (header.frameContentSize == ZSTD_CONTENTSIZE_UNKNOWN) {
     return -1;
   }
-  return header.frameContentSize > CHUNK_BYTES ? -2 : (int)header.frameContentSize;
+  /* The caller chooses a bounded output capacity for the one-shot path. */
+  return header.frameContentSize > INT_MAX ? -2 : (int)header.frameContentSize;
 }
 
 /* Read only a frame-header prefix. A collector may use this as an allocation

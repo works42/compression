@@ -1,4 +1,5 @@
-import { joinChunks, parseOptions, snapshot, viewOf } from './options.js'
+import { collect } from './collect.js'
+import { parseOptions, snapshot, viewOf } from './options.js'
 import type {
   BinaryInput,
   ByteStream,
@@ -10,10 +11,10 @@ import type {
   ParsedOptions,
 } from './options.js'
 import { createDirectStream } from './direct.js'
-import { createWorkerStream } from './worker-client.js'
+import { createWorkerStream, runWorkerBuffer } from './worker-client.js'
 import { runZstdBuffer } from './zstd.js'
 import { createZstdReadable } from './zstd-processor.js'
-import { reserveWorker, type WorkerReservation } from './worker-pool.js'
+import { usesBuiltInPool, reserveWorker, type WorkerReservation } from './worker-pool.js'
 
 export {
   createWorkerPool,
@@ -86,50 +87,6 @@ export async function createDecompressionStream(
   return createStream('decompress', owned.options, owned.reservation)
 }
 
-async function collect(
-  operation: Operation,
-  input: Uint8Array<ArrayBuffer>,
-  options: ParsedOptions,
-): Promise<Uint8Array<ArrayBuffer>> {
-  const pair = await createStream(operation, options)
-  const reader = pair.readable.getReader()
-  const writer = pair.writable.getWriter()
-  // Feed bounded slices even when the caller supplies one very large buffer.
-  const writing = (async () => {
-    try {
-      for (let offset = 0; offset < input.byteLength; offset += 65536) {
-        await writer.write(input.subarray(offset, offset + 65536))
-      }
-      await writer.close()
-    } catch (error) {
-      await reader.cancel(error).catch(() => {})
-      throw error
-    } finally {
-      writer.releaseLock()
-    }
-  })()
-  void writing.catch(() => {})
-  const chunks: Uint8Array<ArrayBuffer>[] = []
-  let size = 0
-  try {
-    for (;;) {
-      const { value, done } = await reader.read()
-      if (done) {
-        break
-      }
-      chunks.push(value)
-      size += value.byteLength
-    }
-    await writing
-    return joinChunks(chunks, size)
-  } catch (error) {
-    await Promise.allSettled([reader.cancel(error), writer.abort(error), writing])
-    throw error
-  } finally {
-    reader.releaseLock()
-  }
-}
-
 function run(
   operation: Operation,
   input: BinaryInput,
@@ -137,6 +94,7 @@ function run(
 ): Promise<Uint8Array<ArrayBuffer>> {
   let reservation: WorkerReservation | undefined
   try {
+    if (options == null) throw new TypeError('Expected a compression options object')
     const { transferInput = false } = options
     if (typeof transferInput !== 'boolean') {
       throw new TypeError('transferInput must be a boolean')
@@ -154,7 +112,16 @@ function run(
     if (parsed.format === 'zstd' && parsed.execution === 'direct') {
       return runZstdBuffer(operation, view, parsed, transferInput)
     }
-    const pending = collect(operation, snapshot(view, transferInput), parsed)
+    const ownedInput = snapshot(view, transferInput)
+    if (parsed.execution === 'direct') {
+      return createDirectStream(operation, parsed, { ownedInput: true }).then((pair) =>
+        collect(pair, ownedInput),
+      )
+    }
+    if (!parsed.workerFactory && (!parsed.workerPool || usesBuiltInPool(parsed.workerPool))) {
+      return runWorkerBuffer(operation, parsed, ownedInput, reservation?.release)
+    }
+    const pending = createWorkerStream(operation, parsed).then((pair) => collect(pair, ownedInput))
     // Buffer snapshots remain live until collection settles, even after the worker is released.
     return reservation ? pending.finally(reservation.release) : pending
   } catch (error) {

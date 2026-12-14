@@ -53,6 +53,7 @@ type Slot = {
 }
 
 type State = {
+  builtIn: boolean
   slots: Set<Slot>
   queue: Request[]
   closed: boolean
@@ -78,6 +79,17 @@ export async function defaultWorker(): Promise<CompressionWorker> {
 }
 
 /** @internal */
+export function validateWorker(worker: CompressionWorker) {
+  if (
+    !worker ||
+    typeof worker.postMessage !== 'function' ||
+    typeof worker.terminate !== 'function'
+  ) {
+    throw new TypeError('Invalid compression worker')
+  }
+}
+
+/** @internal */
 export async function terminateWorker(worker: CompressionWorker): Promise<void> {
   try {
     await worker.terminate()
@@ -89,6 +101,11 @@ export async function terminateWorker(worker: CompressionWorker): Promise<void> 
 /** @internal */
 export function isWorkerPool(value: unknown): value is CompressionWorkerPool {
   return typeof value === 'object' && value !== null && pools.has(value as CompressionWorkerPool)
+}
+
+/** @internal Custom workers keep their existing stream-only message protocol. */
+export function usesBuiltInPool(pool: CompressionWorkerPool): boolean {
+  return pools.get(pool)!.builtIn
 }
 
 /** @internal */
@@ -132,7 +149,14 @@ export function createWorkerPool(options: WorkerPoolOptions = {}): CompressionWo
   }
   let pendingOperations = 0
   let pendingBytes = 0
-  const state: State = { slots: new Set(), queue: [], closed: false, acquire, reserve }
+  const state: State = {
+    builtIn: workerFactory === defaultWorker,
+    slots: new Set(),
+    queue: [],
+    closed: false,
+    acquire,
+    reserve,
+  }
   const terminations = new Set<Promise<void>>()
   const terminate = (worker: CompressionWorker) => {
     const pending = terminateWorker(worker)
@@ -184,6 +208,7 @@ export function createWorkerPool(options: WorkerPoolOptions = {}): CompressionWo
   }
   const watch = (slot: Slot) => {
     const worker = slot.worker!
+    validateWorker(worker)
     const error = (value: unknown) => {
       const reason =
         value instanceof Error

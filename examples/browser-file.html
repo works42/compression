@@ -202,7 +202,9 @@
           download.hidden = false
           status.textContent = `Done. ${blob.size.toLocaleString()} bytes ready to download.`
         } catch (error) {
-          status.textContent = signal.aborted ? 'Cancelled.' : error.message
+          status.textContent = signal.aborted
+            ? 'Cancelled.'
+            : error?.message || 'File processing failed.'
         } finally {
           controller = undefined
           updateControls()

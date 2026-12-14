@@ -848,6 +848,44 @@ test('custom assets attempt bounded buffers once and retain warm synchronous exe
     assert.equal(tracked.stats.decodeCalls, previousDecode + 1)
     assert.deepEqual(await decoded, new Uint8Array(100).fill(73))
     await assert.rejects(lib.decompress(wideWindow, { ...settings, maxWindowLog: 10 }))
+    // A failed temporary output allocation must free the temporary input
+    // before retrying incrementally, including on the synchronous codec path.
+    const medium = randomFillSync(new Uint8Array(512 * 1024))
+    const packed = await lib.compress(medium, settings)
+    const prepared = await lib.createZstdCodec({
+      loaderUrl: settings.loaderUrl,
+      wasmUrl: settings.wasmUrl,
+    })
+    const { _malloc, _free } = tracked.module
+    for (const [operation, run] of [
+      ['compress', () => lib.compress(medium, settings)],
+      ['compress', () => prepared.compress(medium)],
+      ['decompress', () => lib.decompress(packed, settings)],
+      ['decompress', () => prepared.decompress(packed)],
+    ]) {
+      let calls = 0
+      const live = new Set()
+      tracked.module._malloc = (size) => {
+        if (++calls === 2) return 0
+        const pointer = _malloc(size)
+        live.add(pointer)
+        return pointer
+      }
+      tracked.module._free = (pointer) => {
+        assert(live.delete(pointer))
+        _free(pointer)
+      }
+      try {
+        const bytes = await run()
+        if (operation === 'decompress') assert.deepEqual(bytes, medium)
+        else assert.deepEqual(zlib.zstdDecompressSync(bytes), Buffer.from(medium))
+        assert.equal(calls, 2)
+        assert.equal(live.size, 0)
+      } finally {
+        tracked.module._malloc = _malloc
+        tracked.module._free = _free
+      }
+    }
     const pointer = tracked.module._malloc(100)
     try {
       const view = tracked.module.HEAPU8.subarray(pointer, pointer + 100)
@@ -889,3 +927,6 @@ test('custom assets attempt bounded buffers once and retain warm synchronous exe
     await rm(directory, { recursive: true, force: true })
   }
 })
+
+test('pooled buffers retain snapshots, ownership, limits and cancellation', () =>
+  scenarios.workerBuffers(lib))
