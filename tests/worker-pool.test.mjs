@@ -435,3 +435,69 @@ test('unbounded admission is an explicit opt-in and zero-byte inputs fit a zero-
   }
   await lib.createWorkerPool({ maxPendingBytes: Infinity }).close()
 })
+
+test('built-in worker buffers keep the lease through the result, including cancellation after ready', async () => {
+  // Simulate a slow codec independently of worker startup and host timing.
+  const original = globalThis.Worker
+  const created = []
+  let onReady
+  globalThis.Worker = class extends EventTarget {
+    constructor() {
+      super()
+      created.push(this)
+    }
+    postMessage(request, transfer) {
+      assert.ok(request.input instanceof Uint8Array)
+      assert.equal(transfer[0], request.input.buffer)
+      assert.equal(transfer[1], request.options.dictionary.buffer)
+      structuredClone(request, { transfer })
+      this.dispatchEvent(new MessageEvent('message', { data: 'ready' }))
+      onReady()
+    }
+    terminate() {
+      this.terminated = true
+    }
+  }
+  const pool = lib.createWorkerPool({ maxQueuedOperations: 0 })
+  const dictionary = new Uint8Array([1, 2])
+  const opts = {
+    format: 'zstd',
+    execution: 'worker',
+    workerPool: pool,
+    initializationTimeoutMs: 20,
+    dictionary,
+  }
+  try {
+    for (const action of ['abort', 'oversized', 'close']) {
+      const controller = new AbortController()
+      const ready = new Promise((resolve) => {
+        onReady = resolve
+      })
+      const work = lib.compress(input, { ...opts, signal: controller.signal, maxOutputBytes: 1 })
+      const reason = new Error('abort in flight')
+      const failed = assert.rejects(
+        work,
+        action === 'abort'
+          ? (e) => e === reason
+          : action === 'close'
+            ? { name: 'AbortError' }
+            : RangeError,
+      )
+      await ready
+      const worker = created.at(-1)
+      await new Promise((resolve) => setTimeout(resolve, 35))
+      await assert.rejects(lib.compress(input, opts), lib.WorkerPoolCapacityError)
+      if (action === 'abort') controller.abort(reason)
+      if (action === 'oversized')
+        worker.dispatchEvent(new MessageEvent('message', { data: new ArrayBuffer(2) }))
+      if (action === 'close') await pool.close()
+      await failed
+      assert.equal(worker.terminated, true)
+      assert.equal(dictionary.byteLength, 2)
+    }
+  } finally {
+    await pool.close()
+    if (original === undefined) delete globalThis.Worker
+    else globalThis.Worker = original
+  }
+})

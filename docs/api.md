@@ -34,7 +34,7 @@ ESM exports from `@works42/compression`:
 | `workerPool`              | None       | Pool from `createWorkerPool()` (`'worker'` only)                |
 
 - Without `workerPool`, each `'worker'` call spawns and terminates its own Worker. `workerFactory` must return a fresh Worker per call.
-- Use `'direct'` inside an application-managed Worker. Browser `'worker'` mode requires transferable Web Streams.
+- Use `'direct'` inside an application-managed Worker. Built-in Workers transfer whole buffers for `compress()` and `decompress()`. Browser stream calls and custom Worker factories still require transferable Web Streams.
 - Default Node Workers launch with `execArgv: []`; supply `workerFactory` to customize Worker options.
 - If serving without a bundler, keep the published JS files together so relative imports resolve.
 

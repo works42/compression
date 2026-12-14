@@ -31,114 +31,114 @@
     <line x1="232" y1="214" x2="232" y2="370" stroke="#e2e8f0" />
     <text x="232" y="207" font-size="11" fill="#64748b" text-anchor="middle">0</text>
     <line x1="343" y1="214" x2="343" y2="370" stroke="#e2e8f0" />
-    <text x="343" y="207" font-size="11" fill="#64748b" text-anchor="middle">194</text>
+    <text x="343" y="207" font-size="11" fill="#64748b" text-anchor="middle">197</text>
     <line x1="454" y1="214" x2="454" y2="370" stroke="#e2e8f0" />
-    <text x="454" y="207" font-size="11" fill="#64748b" text-anchor="middle">388</text>
-    <rect x="232" y="223" width="201.99095432165385" height="18" rx="3" fill="#047857" />
+    <text x="454" y="207" font-size="11" fill="#64748b" text-anchor="middle">395</text>
+    <rect x="232" y="223" width="209.17127811563626" height="18" rx="3" fill="#047857" />
     <path
-      d="M416.9089330974838,232 H441.4339622641509 M416.9089330974838,227 V237 M441.4339622641509,227 V237"
+      d="M434.34911283714143,232 H441.433962264151 M434.34911283714143,227 V237 M441.433962264151,227 V237"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="524" y="236" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      353.4
+      371.9
     </text>
-    <rect x="232" y="253" width="204.17083724070324" height="18" rx="3" fill="#2563eb" />
+    <rect x="232" y="253" width="203.91756833980784" height="18" rx="3" fill="#2563eb" />
     <path
-      d="M431.7170185763498,262 H439.3069329104802 M431.7170185763498,257 V267 M439.3069329104802,257 V267"
+      d="M434.85663988597133,262 H436.4295071512528 M434.85663988597133,257 V267 M436.4295071512528,257 V267"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="524" y="266" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      357.2
+      362.6
     </text>
-    <rect x="232" y="283" width="74.10890092476954" height="18" rx="3" fill="#7c3aed" />
+    <rect x="232" y="283" width="74.26806875514357" height="18" rx="3" fill="#7c3aed" />
     <path
-      d="M305.3182419528662,292 H306.53874447476545 M305.3182419528662,287 V297 M306.53874447476545,287 V297"
+      d="M299.4601325084028,292 H306.6723324835003 M299.4601325084028,287 V297 M306.6723324835003,287 V297"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="524" y="296" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      129.6
+      132.1
     </text>
-    <rect x="232" y="313" width="12.813356178022525" height="18" rx="3" fill="#c2410c" />
+    <rect x="232" y="313" width="64.89796907824206" height="18" rx="3" fill="#c2410c" />
     <path
-      d="M243.90580937927712,322 H246.05996304454604 M243.90580937927712,317 V327 M246.05996304454604,317 V327"
+      d="M293.3914667076263,322 H297.7364940740489 M293.3914667076263,317 V327 M297.7364940740489,317 V327"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="524" y="326" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      22.4
+      115.4
     </text>
-    <rect x="232" y="343" width="30.708403477545517" height="18" rx="3" fill="#475569" />
+    <rect x="232" y="343" width="26.345592584305248" height="18" rx="3" fill="#475569" />
     <path
-      d="M252.9005040350827,352 H263.2007032772083 M252.9005040350827,347 V357 M263.2007032772083,347 V357"
+      d="M253.5467494275234,352 H261.6194601645679 M253.5467494275234,347 V357 M261.6194601645679,347 V357"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="524" y="356" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      53.7
+      46.8
     </text>
     <line x1="582" y1="214" x2="582" y2="370" stroke="#e2e8f0" />
     <text x="582" y="207" font-size="11" fill="#64748b" text-anchor="middle">0</text>
     <line x1="693" y1="214" x2="693" y2="370" stroke="#e2e8f0" />
-    <text x="693" y="207" font-size="11" fill="#64748b" text-anchor="middle">371</text>
+    <text x="693" y="207" font-size="11" fill="#64748b" text-anchor="middle">372</text>
     <line x1="804" y1="214" x2="804" y2="370" stroke="#e2e8f0" />
-    <text x="804" y="207" font-size="11" fill="#64748b" text-anchor="middle">742</text>
-    <rect x="582" y="223" width="203.32323997470138" height="18" rx="3" fill="#047857" />
+    <text x="804" y="207" font-size="11" fill="#64748b" text-anchor="middle">745</text>
+    <rect x="582" y="223" width="205.6825996281429" height="18" rx="3" fill="#047857" />
     <path
-      d="M762.1074513375125,232 H791.433962264151 M762.1074513375125,227 V237 M791.433962264151,227 V237"
+      d="M780.2532424085756,232 H791.433962264151 M780.2532424085756,227 V237 M791.433962264151,227 V237"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="874" y="236" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      679.9
+      689.8
     </text>
-    <rect x="582" y="253" width="196.91841128086034" height="18" rx="3" fill="#2563eb" />
+    <rect x="582" y="253" width="198.0586530359721" height="18" rx="3" fill="#2563eb" />
     <path
-      d="M775.886009077318,262 H779.413023490579 M775.886009077318,257 V267 M779.413023490579,257 V267"
+      d="M778.3212274718635,262 H780.9782897797553 M778.3212274718635,257 V267 M780.9782897797553,257 V267"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="874" y="266" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      658.5
+      664.2
     </text>
-    <rect x="582" y="283" width="77.91309626037437" height="18" rx="3" fill="#7c3aed" />
+    <rect x="582" y="283" width="97.29563929396134" height="18" rx="3" fill="#7c3aed" />
     <path
-      d="M655.3910661654697,292 H670.8551529691491 M655.3910661654697,287 V297 M670.8551529691491,287 V297"
+      d="M677.0004305918665,292 H679.770416389912 M677.0004305918665,287 V297 M679.770416389912,287 V297"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="874" y="296" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      260.5
+      326.3
     </text>
-    <rect x="582" y="313" width="8.330404068108503" height="18" rx="3" fill="#c2410c" />
+    <rect x="582" y="313" width="44.97576856067529" height="18" rx="3" fill="#c2410c" />
     <path
-      d="M589.2552471633375,322 H590.9417275541537 M589.2552471633375,317 V327 M590.9417275541537,317 V327"
+      d="M624.4328695512353,322 H628.0282428066276 M624.4328695512353,317 V327 M628.0282428066276,317 V327"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="874" y="326" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      27.9
+      150.8
     </text>
-    <rect x="582" y="343" width="27.905446429783535" height="18" rx="3" fill="#475569" />
+    <rect x="582" y="343" width="27.90589525833348" height="18" rx="3" fill="#475569" />
     <path
-      d="M605.3662061033532,352 H611.2101850499236 M605.3662061033532,347 V357 M611.2101850499236,347 V357"
+      d="M608.8555426292208,352 H612.2791956688579 M608.8555426292208,347 V357 M612.2791956688579,347 V357"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="874" y="356" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      93.3
+      93.6
     </text>
     <circle cx="44" cy="231" r="4" fill="#047857" />
     <text x="56" y="236" font-size="14">Zstd · prepared</text>
@@ -173,114 +173,114 @@
     <line x1="232" y1="490" x2="232" y2="646" stroke="#e2e8f0" />
     <text x="232" y="483" font-size="11" fill="#64748b" text-anchor="middle">0</text>
     <line x1="343" y1="490" x2="343" y2="646" stroke="#e2e8f0" />
-    <text x="343" y="483" font-size="11" fill="#64748b" text-anchor="middle">252</text>
+    <text x="343" y="483" font-size="11" fill="#64748b" text-anchor="middle">262</text>
     <line x1="454" y1="490" x2="454" y2="646" stroke="#e2e8f0" />
-    <text x="454" y="483" font-size="11" fill="#64748b" text-anchor="middle">505</text>
-    <rect x="232" y="499" width="206.67746854314757" height="18" rx="3" fill="#047857" />
+    <text x="454" y="483" font-size="11" fill="#64748b" text-anchor="middle">524</text>
+    <rect x="232" y="499" width="208.9914484391097" height="18" rx="3" fill="#047857" />
     <path
-      d="M427.37290068393395,508 H441.4339622641509 M427.37290068393395,503 V513 M441.4339622641509,503 V513"
+      d="M440.54889834119103,508 H441.433962264151 M440.54889834119103,503 V513 M441.433962264151,503 V513"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="524" y="512" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      469.8
+      493.6
     </text>
-    <rect x="232" y="529" width="189.84015144104674" height="18" rx="3" fill="#2563eb" />
+    <rect x="232" y="529" width="208.24022126763293" height="18" rx="3" fill="#2563eb" />
     <path
-      d="M408.711889349192,538 H428.39468073129075 M408.711889349192,533 V543 M428.39468073129075,533 V543"
+      d="M440.17699512248123,538 H440.7123192957947 M440.17699512248123,533 V543 M440.7123192957947,533 V543"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="524" y="542" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      431.5
+      491.8
     </text>
-    <rect x="232" y="559" width="199.86482680163974" height="18" rx="3" fill="#7c3aed" />
+    <rect x="232" y="559" width="187.19999380385255" height="18" rx="3" fill="#7c3aed" />
     <path
-      d="M421.9518434601971,568 H435.3935747623859 M421.9518434601971,563 V573 M435.3935747623859,563 V573"
+      d="M415.7856173352983,568 H424.3996641461524 M415.7856173352983,563 V573 M424.3996641461524,563 V573"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="524" y="572" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      454.3
+      442.1
     </text>
-    <rect x="232" y="589" width="138.76064575246497" height="18" rx="3" fill="#c2410c" />
+    <rect x="232" y="589" width="187.29828407677286" height="18" rx="3" fill="#c2410c" />
     <path
-      d="M359.80457346090884,598 H379.6490169409109 M359.80457346090884,593 V603 M379.6490169409109,593 V603"
+      d="M415.00402192379624,598 H423.5309140649718 M415.00402192379624,593 V603 M423.5309140649718,593 V603"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="524" y="602" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      315.4
+      442.3
     </text>
-    <rect x="232" y="619" width="25.51924779725149" height="18" rx="3" fill="#475569" />
+    <rect x="232" y="619" width="28.279009570337422" height="18" rx="3" fill="#475569" />
     <path
-      d="M255.15092394692007,628 H261.7534813482293 M255.15092394692007,623 V633 M261.7534813482293,623 V633"
+      d="M258.51152248574977,628 H267.18480103395495 M258.51152248574977,623 V633 M267.18480103395495,623 V633"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="524" y="632" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      58.0
+      66.8
     </text>
     <line x1="582" y1="490" x2="582" y2="646" stroke="#e2e8f0" />
     <text x="582" y="483" font-size="11" fill="#64748b" text-anchor="middle">0</text>
     <line x1="693" y1="490" x2="693" y2="646" stroke="#e2e8f0" />
-    <text x="693" y="483" font-size="11" fill="#64748b" text-anchor="middle">510</text>
+    <text x="693" y="483" font-size="11" fill="#64748b" text-anchor="middle">596</text>
     <line x1="804" y1="490" x2="804" y2="646" stroke="#e2e8f0" />
-    <text x="804" y="483" font-size="11" fill="#64748b" text-anchor="middle">1019</text>
-    <rect x="582" y="499" width="184.78065688382176" height="18" rx="3" fill="#047857" />
+    <text x="804" y="483" font-size="11" fill="#64748b" text-anchor="middle">1192</text>
+    <rect x="582" y="499" width="202.82321739936077" height="18" rx="3" fill="#047857" />
     <path
-      d="M758.9862455248083,508 H771.2470193527361 M758.9862455248083,503 V513 M771.2470193527361,503 V513"
+      d="M781.2255132457968,508 H791.433962264151 M781.2255132457968,503 V513 M791.433962264151,503 V513"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="874" y="512" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      848.3
+      1089.0
     </text>
-    <rect x="582" y="529" width="205.47694190659783" height="18" rx="3" fill="#2563eb" />
+    <rect x="582" y="529" width="198.31265840652256" height="18" rx="3" fill="#2563eb" />
     <path
-      d="M780.5832944332409,538 H791.433962264151 M780.5832944332409,533 V543 M791.433962264151,533 V543"
+      d="M778.3347255851652,538 H782.8597009154635 M778.3347255851652,533 V543 M782.8597009154635,533 V543"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="874" y="542" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      943.3
+      1064.8
     </text>
-    <rect x="582" y="559" width="177.18544582647343" height="18" rx="3" fill="#7c3aed" />
+    <rect x="582" y="559" width="172.47518545406155" height="18" rx="3" fill="#7c3aed" />
     <path
-      d="M741.0025520932256,568 H778.0077055809433 M741.0025520932256,563 V573 M778.0077055809433,563 V573"
+      d="M717.6843106762858,568 H754.641446004053 M717.6843106762858,563 V573 M754.641446004053,563 V573"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="874" y="572" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      813.4
+      926.1
     </text>
-    <rect x="582" y="589" width="131.79284646410582" height="18" rx="3" fill="#c2410c" />
+    <rect x="582" y="589" width="172.1171008661982" height="18" rx="3" fill="#c2410c" />
     <path
-      d="M687.2511224902992,598 H720.8935190926629 M687.2511224902992,593 V603 M720.8935190926629,593 V603"
+      d="M750.9445782995653,598 H767.6788620688337 M750.9445782995653,593 V603 M767.6788620688337,593 V603"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="874" y="602" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      605.0
+      924.1
     </text>
-    <rect x="582" y="619" width="72.2447534413286" height="18" rx="3" fill="#475569" />
+    <rect x="582" y="619" width="69.44082116219761" height="18" rx="3" fill="#475569" />
     <path
-      d="M642.5991637761852,628 H667.8122468472986 M642.5991637761852,623 V633 M667.8122468472986,623 V633"
+      d="M630.1980690785724,628 H660.2422834914587 M630.1980690785724,623 V633 M660.2422834914587,623 V633"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="874" y="632" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      331.7
+      372.8
     </text>
     <circle cx="44" cy="507" r="4" fill="#047857" />
     <text x="56" y="512" font-size="14">Zstd · prepared</text>
@@ -315,124 +315,124 @@
     <line x1="232" y1="766" x2="232" y2="922" stroke="#e2e8f0" />
     <text x="232" y="759" font-size="11" fill="#64748b" text-anchor="middle">0</text>
     <line x1="343" y1="766" x2="343" y2="922" stroke="#e2e8f0" />
-    <text x="343" y="759" font-size="11" fill="#64748b" text-anchor="middle">849</text>
+    <text x="343" y="759" font-size="11" fill="#64748b" text-anchor="middle">1145</text>
     <line x1="454" y1="766" x2="454" y2="922" stroke="#e2e8f0" />
-    <text x="454" y="759" font-size="11" fill="#64748b" text-anchor="middle">1699</text>
-    <rect x="232" y="775" width="176.14456704142933" height="18" rx="3" fill="#047857" />
+    <text x="454" y="759" font-size="11" fill="#64748b" text-anchor="middle">2289</text>
+    <rect x="232" y="775" width="188.3108056057332" height="18" rx="3" fill="#047857" />
     <path
-      d="M394.4746346943951,784 H441.433962264151 M394.4746346943951,779 V789 M441.433962264151,779 V789"
+      d="M412.48610675216446,784 H439.17159421281394 M412.48610675216446,779 V789 M439.17159421281394,779 V789"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="524" y="788" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      1347.8
+      1941.9
     </text>
-    <rect x="232" y="805" width="162.27802689600648" height="18" rx="3" fill="#2563eb" />
+    <rect x="232" y="805" width="206.77004478900375" height="18" rx="3" fill="#2563eb" />
     <path
-      d="M380.50926144701987,814 H408.0311257256716 M380.50926144701987,809 V819 M408.0311257256716,809 V819"
+      d="M438.0952357428258,814 H441.4339622641509 M438.0952357428258,809 V819 M441.4339622641509,809 V819"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="524" y="818" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      1241.7
+      2132.2
     </text>
-    <rect x="232" y="835" width="170.1615796448276" height="18" rx="3" fill="#7c3aed" />
+    <rect x="232" y="835" width="129.74540543315302" height="18" rx="3" fill="#7c3aed" />
     <path
-      d="M393.06071578481533,844 H405.43826576668846 M393.06071578481533,839 V849 M405.43826576668846,839 V849"
+      d="M359.59074981994854,844 H365.37682900383123 M359.59074981994854,839 V849 M365.37682900383123,839 V849"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="524" y="848" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      1302.0
+      1337.9
     </text>
-    <rect x="232" y="865" width="73.77596540091635" height="18" rx="3" fill="#c2410c" />
+    <rect x="232" y="865" width="138.21896881334106" height="18" rx="3" fill="#c2410c" />
     <path
-      d="M286.909756801489,874 H308.91572502814046 M286.909756801489,869 V879 M308.91572502814046,869 V879"
+      d="M368.3781316392053,874 H389.524919165164 M368.3781316392053,869 V879 M389.524919165164,869 V879"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="524" y="878" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      564.5
+      1425.3
     </text>
-    <rect x="232" y="895" width="4.793826680128784" height="18" rx="3" fill="#475569" />
+    <rect x="232" y="895" width="3.532888328715436" height="18" rx="3" fill="#475569" />
     <path
-      d="M236.38861257489825,904 H237.26283148147132 M236.38861257489825,899 V909 M237.26283148147132,899 V909"
+      d="M235.13884950896934,904 H236.3993378075488 M235.13884950896934,899 V909 M236.3993378075488,899 V909"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="524" y="908" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      36.7
+      36.4
     </text>
     <line x1="582" y1="766" x2="582" y2="922" stroke="#e2e8f0" />
     <text x="582" y="759" font-size="11" fill="#64748b" text-anchor="middle">0</text>
     <line x1="693" y1="766" x2="693" y2="922" stroke="#e2e8f0" />
-    <text x="693" y="759" font-size="11" fill="#64748b" text-anchor="middle">1026</text>
+    <text x="693" y="759" font-size="11" fill="#64748b" text-anchor="middle">1928</text>
     <line x1="804" y1="766" x2="804" y2="922" stroke="#e2e8f0" />
-    <text x="804" y="759" font-size="11" fill="#64748b" text-anchor="middle">2052</text>
-    <rect x="582" y="775" width="194.1865847412629" height="18" rx="3" fill="#047857" />
+    <text x="804" y="759" font-size="11" fill="#64748b" text-anchor="middle">3857</text>
+    <rect x="582" y="775" width="166.92532000867453" height="18" rx="3" fill="#047857" />
     <path
-      d="M773.7650242316573,784 H791.433962264151 M773.7650242316573,779 V789 M791.433962264151,779 V789"
+      d="M736.6052661310291,784 H778.4565716737839 M736.6052661310291,779 V789 M778.4565716737839,779 V789"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="874" y="788" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      1794.9
+      2900.0
     </text>
-    <rect x="582" y="805" width="181.22007497317452" height="18" rx="3" fill="#2563eb" />
+    <rect x="582" y="805" width="199.74222834419055" height="18" rx="3" fill="#2563eb" />
     <path
-      d="M744.6630879555787,814 H778.7879607893519 M744.6630879555787,809 V819 M778.7879607893519,809 V819"
+      d="M778.0055739112232,814 H791.433962264151 M778.0055739112232,809 V819 M791.433962264151,809 V819"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="874" y="818" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      1675.0
+      3470.1
     </text>
-    <rect x="582" y="835" width="195.2849776108167" height="18" rx="3" fill="#7c3aed" />
+    <rect x="582" y="835" width="108.7450959946173" height="18" rx="3" fill="#7c3aed" />
     <path
-      d="M766.143145329696,844 H780.5155614718974 M766.143145329696,839 V849 M780.5155614718974,839 V849"
+      d="M690.4156611194901,844 H692.2785119988985 M690.4156611194901,839 V849 M692.2785119988985,839 V849"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="874" y="848" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      1805.0
+      1889.2
     </text>
-    <rect x="582" y="865" width="76.2729567020187" height="18" rx="3" fill="#c2410c" />
+    <rect x="582" y="865" width="115.82057743585004" height="18" rx="3" fill="#c2410c" />
     <path
-      d="M646.0120944133764,874 H660.4929118459872 M646.0120944133764,869 V879 M660.4929118459872,869 V879"
+      d="M692.5910929797788,874 H701.9366506687829 M692.5910929797788,869 V879 M701.9366506687829,869 V879"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="874" y="878" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      705.0
+      2012.2
     </text>
-    <rect x="582" y="895" width="51.86834709620563" height="18" rx="3" fill="#475569" />
+    <rect x="582" y="895" width="34.776203438897504" height="18" rx="3" fill="#475569" />
     <path
-      d="M630.6705037660805,904 H639.5486712744059 M630.6705037660805,899 V909 M639.5486712744059,899 V909"
+      d="M613.772574194275,904 H618.73881846272 M613.772574194275,899 V909 M618.73881846272,899 V909"
       fill="none"
       stroke="#0f172a"
       stroke-width="1.3"
     />
     <text x="874" y="908" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      479.4
+      604.2
     </text>
     <circle cx="44" cy="783" r="4" fill="#047857" />
     <text x="56" y="788" font-size="14">Zstd · prepared</text>
     <text x="1008" y="788" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      100.004%
+      100.003%
     </text>
     <circle cx="44" cy="813" r="4" fill="#2563eb" />
     <text x="56" y="818" font-size="14">Zstd · buffer</text>
     <text x="1008" y="818" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      100.004%
+      100.003%
     </text>
     <circle cx="44" cy="843" r="4" fill="#7c3aed" />
     <text x="56" y="848" font-size="14">Zstd · stream</text>
@@ -442,7 +442,7 @@
     <circle cx="44" cy="873" r="4" fill="#c2410c" />
     <text x="56" y="878" font-size="14">Zstd · worker pool</text>
     <text x="1008" y="878" font-size="14" text-anchor="end" font-variant-numeric="tabular-nums">
-      100.004%
+      100.003%
     </text>
     <circle cx="44" cy="903" r="4" fill="#475569" />
     <text x="56" y="908" font-size="14">gzip · native buffer</text>
@@ -453,7 +453,7 @@
       Output % = compressed / original bytes · each throughput column uses its own linear scale
     </text>
     <text x="32" y="994" font-size="14" fill="#475569">
-      2026-11-26 UTC · synthetic inputs · initialization excluded · see report for scope and raw
+      2026-12-14 UTC · synthetic inputs · initialization excluded · see report for scope and raw
       samples
     </text>
   </g>

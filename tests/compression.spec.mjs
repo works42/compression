@@ -133,32 +133,17 @@ test.beforeAll(async () => {
   test.setTimeout(120_000)
   directory = await mkdtemp(join(tmpdir(), 'compression-test-'))
   try {
-    const [packed] = Object.values(
-      JSON.parse(
-        execFileSync(
-          'npm',
-          ['pack', '--ignore-scripts', '--json', '--pack-destination', directory],
-          { cwd: root, encoding: 'utf8' },
-        ),
-      ),
-    )
-    expect(packed.files.map((file) => file.path)).toEqual(
-      expect.arrayContaining([
-        'dist/index.js',
-        'dist/index.d.ts',
-        'dist/worker.js',
-        'dist/embedded.js',
-        'dist/wasm/zstd.mjs',
-        'dist/wasm/zstd.wasm',
-        'LICENSE.zstd',
-      ]),
-    )
+    const tarball = process.env.COMPRESSION_TARBALL || join(directory, 'compression.tgz')
+    if (!process.env.COMPRESSION_TARBALL) {
+      execFileSync(process.execPath, [join(root, 'tools/check-package.mjs')], {
+        env: { ...process.env, COMPRESSION_TARBALL: tarball },
+      })
+    }
     await writeFile(join(directory, 'package.json'), '{"private":true,"type":"module"}')
-    execFileSync(
-      'npm',
-      ['install', '--ignore-scripts', '--no-audit', '--no-fund', join(directory, packed.filename)],
-      { cwd: directory, stdio: 'pipe' },
-    )
+    execFileSync('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', tarball], {
+      cwd: directory,
+      stdio: 'pipe',
+    })
     // Resolve types from the packed artifact, without checkout source modules.
     await writeFile(
       join(directory, 'consumer.ts'),
@@ -738,4 +723,11 @@ test('installed package works in Vite development and production under a subpath
       await new Promise((resolve) => production.httpServer.close(resolve))
     }
   }
+})
+
+test('pooled buffers retain snapshots, ownership, limits and cancellation', async ({ page }) => {
+  await page.evaluate(async () => {
+    const { workerBuffers } = await import('/scenarios.mjs')
+    await workerBuffers(window.library)
+  })
 })

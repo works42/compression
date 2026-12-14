@@ -8,25 +8,22 @@ import {
   type Operation,
   type ParsedOptions,
 } from './options.js'
-import { acquireWorker, defaultWorker, terminateWorker, type WorkerLease } from './worker-pool.js'
+import {
+  validateWorker,
+  acquireWorker,
+  defaultWorker,
+  terminateWorker,
+  type WorkerLease,
+} from './worker-pool.js'
 import { zstdUrls } from './zstd-module.js'
 
 type WorkerFailure = { error: string; name: string; domException: boolean }
 
-function parseResponse(value: unknown): ByteStream | WorkerFailure | undefined {
+function parseFailure(value: unknown): WorkerFailure | undefined {
   if (!isRecord(value)) {
     return
   }
-  const { readable, writable, error, name, domException } = value
-  if (
-    readable instanceof ReadableStream &&
-    writable instanceof WritableStream &&
-    !readable.locked &&
-    !writable.locked &&
-    hasOnlyKeys(value, 'readable', 'writable')
-  ) {
-    return { readable, writable }
-  }
+  const { error, name, domException } = value
   if (
     typeof error === 'string' &&
     typeof name === 'string' &&
@@ -37,7 +34,7 @@ function parseResponse(value: unknown): ByteStream | WorkerFailure | undefined {
   }
 }
 
-function initializationError({ error, name, domException }: WorkerFailure): Error {
+function workerError({ error, name, domException }: WorkerFailure): Error {
   // The marker preserves every DOMException name, including custom names.
   if (domException) {
     return new DOMException(error, name)
@@ -55,11 +52,59 @@ function initializationError({ error, name, domException }: WorkerFailure): Erro
   }
 }
 
+function parseResponse(value: unknown): ByteStream {
+  if (isRecord(value)) {
+    const { readable, writable } = value
+    if (
+      readable instanceof ReadableStream &&
+      writable instanceof WritableStream &&
+      !readable.locked &&
+      !writable.locked &&
+      hasOnlyKeys(value, 'readable', 'writable')
+    ) {
+      return { readable, writable }
+    }
+  }
+  const failure = parseFailure(value)
+  throw failure ? workerError(failure) : new Error('Invalid compression worker response')
+}
+
 export async function createWorkerStream(
   operation: Operation,
   options: ParsedOptions,
   onDispose: () => void = () => {},
 ): Promise<ByteStream> {
+  return requestWorker(operation, options, onDispose)
+}
+
+type Bytes = Uint8Array<ArrayBuffer>
+
+export function runWorkerBuffer(
+  operation: Operation,
+  options: ParsedOptions,
+  input: Bytes,
+  onDispose: () => void = () => {},
+) {
+  return requestWorker(operation, options, onDispose, input)
+}
+
+function requestWorker(
+  operation: Operation,
+  options: ParsedOptions,
+  onDispose: () => void,
+): Promise<ByteStream>
+function requestWorker(
+  operation: Operation,
+  options: ParsedOptions,
+  onDispose: () => void,
+  input: Bytes,
+): Promise<Bytes>
+function requestWorker(
+  operation: Operation,
+  options: ParsedOptions,
+  onDispose: () => void,
+  input?: Bytes,
+): Promise<ByteStream | Bytes> {
   options.signal?.throwIfAborted()
   return new Promise((resolve, reject) => {
     const controller = new AbortController()
@@ -96,7 +141,7 @@ export async function createWorkerStream(
         return
       }
       controller.abort(error)
-      if (!ready) {
+      if (!ready || input) {
         reject(error)
       }
       dispose()
@@ -112,17 +157,33 @@ export async function createWorkerStream(
         return
       }
       try {
+        if (input) {
+          // Initialization includes queue wait and module loading, not codec execution.
+          if (!ready && value === 'ready') {
+            ready = true
+            clearTimeout(timer)
+            return
+          }
+          if (ready && value instanceof ArrayBuffer && !('resizable' in value && value.resizable)) {
+            if (value.byteLength > options.maxOutputBytes) {
+              throw new RangeError('Output exceeds maxOutputBytes')
+            }
+            const result = new Uint8Array(value)
+            dispose(true)
+            resolve(result)
+            return
+          }
+          const failure = parseFailure(value)
+          throw failure
+            ? workerError(failure)
+            : new Error('Invalid compression worker buffer response')
+        }
+        if (ready) throw new Error('Invalid compression worker response')
         const data = parseResponse(value)
-        if (ready || !data) {
-          throw new Error('Invalid compression worker response')
-        }
-        if ('error' in data) {
-          throw initializationError(data)
-        }
         const pair = manageStream(
           { readable: data.readable, writable: data.writable },
           { ...options, signal: controller.signal },
-          (failed) => dispose(!failed),
+          { onFinish: (failed) => dispose(!failed) },
         )
         ready = true
         clearTimeout(timer)
@@ -151,6 +212,7 @@ export async function createWorkerStream(
           }
           return
         }
+        validateWorker(worker)
         // The pool reports worker failures through lease.signal; the client
         // only needs its own failure listeners for dedicated workers.
         if (worker.addEventListener && (!lease || worker.removeEventListener)) {
@@ -197,14 +259,23 @@ export async function createWorkerStream(
         const customAssets =
           options.format === 'zstd' &&
           (options.loaderUrl !== undefined || options.wasmUrl !== undefined)
-        worker.postMessage({
+        const request = {
           operation,
           options: {
             ...serializable,
             execution: 'direct',
             ...(customAssets ? zstdUrls(options) : {}),
           },
-        })
+        }
+        if (input) {
+          const transfer: Transferable[] = [input.buffer]
+          // ownedOptions made a private copy before the input could be detached.
+          if (options.dictionary?.buffer instanceof ArrayBuffer)
+            transfer.push(options.dictionary.buffer)
+          worker.postMessage({ ...request, input }, transfer)
+        } else {
+          worker.postMessage(request)
+        }
       } catch (error) {
         fail(error)
       }

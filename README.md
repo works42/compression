@@ -37,7 +37,7 @@ Set `maxInputBytes` or `maxOutputBytes` to bound stream sizes.
 
 - **`zstd`**: Bundled WASM; supports `level`, `checksum`, `contentSize`, `dictionary`, and `maxWindowLog`.
 - **`gzip`, `deflate`, `deflate-raw`**: Uses the runtime's native compression stream APIs.
-- **Workers**: Pass `execution: 'worker'` to offload work, and [`createWorkerPool`](docs/api.md#worker-pool) to reuse workers across calls. Browser worker mode requires transferable Web Streams.
+- **Workers**: Pass `execution: 'worker'` to offload work, and [`createWorkerPool`](docs/api.md#worker-pool) to reuse workers across calls. Built-in Workers transfer whole buffers. Browser streaming and custom factories require transferable Web Streams.
 - **TypeScript**: Requires TypeScript 5.7+ with the `DOM` lib enabled.
 
 See [docs/api.md](docs/api.md) for all options and [CHANGELOG.md](CHANGELOG.md) for release notes.

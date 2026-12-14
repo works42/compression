@@ -9,10 +9,10 @@ Charts, tables, and [results.json](results.json) come from the same run; do not 
 
 | Item                       | Value                                                      |
 | -------------------------- | ---------------------------------------------------------- |
-| Timestamp                  | Nov 26, 2026, 7:14 AM UTC                                  |
-| Package                    | @works42/compression 0.1.0                                 |
+| Timestamp                  | Dec 14, 2026, 12:49 PM UTC                                 |
+| Package                    | @works42/compression 0.1.2                                 |
 | Node.js / V8               | v24.21.0 / 13.6.233.17-node.53                             |
-| OS                         | linux 7.0.0-44-generic / x64                               |
+| OS                         | linux 7.0.0-48-generic / x64                               |
 | CPU                        | 13th Gen Intel(R) Core(TM) i7-13700                        |
 | Logical CPUs / Parallelism | 24 / 24                                                    |
 | Zstd / WASM                | 1.6.0                                                      |
@@ -56,28 +56,28 @@ Higher throughput is better; lower latency and output % are better. ms/op is in 
 
 | Method               | Compress MiB/s | Decompress MiB/s | Compress ms/op | Decompress ms/op | Compressed Bytes | Output % |
 | -------------------- | -------------: | ---------------: | -------------: | ---------------: | ---------------: | -------: |
-| Zstd · prepared      |          353.4 |            679.9 |          0.011 |            0.006 |              608 |  14.844% |
-| Zstd · buffer        |          357.2 |            658.5 |          0.011 |            0.006 |              608 |  14.844% |
-| Zstd · stream        |          129.6 |            260.5 |          0.030 |            0.015 |              608 |  14.844% |
-| Zstd · worker pool   |           22.4 |             27.9 |          0.174 |            0.140 |              608 |  14.844% |
-| gzip · native buffer |           53.7 |             93.3 |          0.073 |            0.042 |              657 |  16.040% |
+| Zstd · prepared      |          371.9 |            689.8 |          0.011 |            0.006 |              608 |  14.844% |
+| Zstd · buffer        |          362.6 |            664.2 |          0.011 |            0.006 |              608 |  14.844% |
+| Zstd · stream        |          132.1 |            326.3 |          0.030 |            0.012 |              608 |  14.844% |
+| Zstd · worker pool   |          115.4 |            150.8 |          0.034 |            0.026 |              608 |  14.844% |
+| gzip · native buffer |           46.8 |             93.6 |          0.083 |            0.042 |              657 |  16.040% |
 
 ### JSON records · 1 MiB
 
 | Method               | Compress MiB/s | Decompress MiB/s | Compress ms/op | Decompress ms/op | Compressed Bytes | Output % |
 | -------------------- | -------------: | ---------------: | -------------: | ---------------: | ---------------: | -------: |
-| Zstd · prepared      |          469.8 |            848.3 |          2.129 |            1.179 |           127244 |  12.135% |
-| Zstd · buffer        |          431.5 |            943.3 |          2.317 |            1.060 |           127244 |  12.135% |
-| Zstd · stream        |          454.3 |            813.4 |          2.201 |            1.229 |           127244 |  12.135% |
-| Zstd · worker pool   |          315.4 |            605.0 |          3.171 |            1.653 |           127244 |  12.135% |
-| gzip · native buffer |           58.0 |            331.7 |         17.240 |            3.015 |           130455 |  12.441% |
+| Zstd · prepared      |          493.6 |           1089.0 |          2.026 |            0.918 |           127241 |  12.135% |
+| Zstd · buffer        |          491.8 |           1064.8 |          2.033 |            0.939 |           127241 |  12.135% |
+| Zstd · stream        |          442.1 |            926.1 |          2.262 |            1.080 |           127244 |  12.135% |
+| Zstd · worker pool   |          442.3 |            924.1 |          2.261 |            1.082 |           127241 |  12.135% |
+| gzip · native buffer |           66.8 |            372.8 |         14.973 |            2.682 |           130455 |  12.441% |
 
 ### Seeded random · 1 MiB
 
 | Method               | Compress MiB/s | Decompress MiB/s | Compress ms/op | Decompress ms/op | Compressed Bytes | Output % |
 | -------------------- | -------------: | ---------------: | -------------: | ---------------: | ---------------: | -------: |
-| Zstd · prepared      |         1347.8 |           1794.9 |          0.742 |            0.557 |          1048613 | 100.004% |
-| Zstd · buffer        |         1241.7 |           1675.0 |          0.805 |            0.597 |          1048613 | 100.004% |
-| Zstd · stream        |         1302.0 |           1805.0 |          0.768 |            0.554 |          1048613 | 100.004% |
-| Zstd · worker pool   |          564.5 |            705.0 |          1.771 |            1.418 |          1048613 | 100.004% |
-| gzip · native buffer |           36.7 |            479.4 |         27.262 |            2.086 |          1048919 | 100.033% |
+| Zstd · prepared      |         1941.9 |           2900.0 |          0.515 |            0.345 |          1048610 | 100.003% |
+| Zstd · buffer        |         2132.2 |           3470.1 |          0.469 |            0.288 |          1048610 | 100.003% |
+| Zstd · stream        |         1337.9 |           1889.2 |          0.747 |            0.529 |          1048613 | 100.004% |
+| Zstd · worker pool   |         1425.3 |           2012.2 |          0.702 |            0.497 |          1048610 | 100.003% |
+| gzip · native buffer |           36.4 |            604.2 |         27.449 |            1.655 |          1048919 | 100.033% |

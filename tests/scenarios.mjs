@@ -755,3 +755,56 @@ export async function sourceStreams(lib, format, execution) {
     )
   }
 }
+
+export async function workerBuffers(lib) {
+  const workerPool = lib.createWorkerPool({ size: 1, maxQueuedOperations: 1 })
+  const options = { format: 'zstd', execution: 'worker', workerPool }
+  try {
+    const original = random(1024 * 1024)
+    const data = new Uint8Array(original.length + 10)
+    data.set(original, 5)
+    const dictionary = data.subarray(5, 1029)
+    const saved = dictionary.slice()
+    const pending = lib.compress(data.subarray(5, -5), {
+      ...options,
+      transferInput: true,
+      dictionary,
+      contentSize: true,
+    })
+    assert(data.buffer.byteLength === 0, 'Expected immediate transfer')
+    const frame = await pending
+    const restored = await lib.decompress(frame, { ...options, dictionary: saved })
+    assert(same(restored, original), 'Transferred subview/dictionary mismatch')
+    const blocked = await lib.createCompressionStream(options)
+    const controller = new AbortController()
+    const reason = new Error('cancel pending buffer')
+    const queued = rejects(lib.compress(original, { ...options, signal: controller.signal }))
+    const rejected = new Uint8Array(10)
+    const full = await rejects(lib.compress(rejected, { ...options, transferInput: true }))
+    assert(
+      full instanceof lib.WorkerPoolCapacityError && rejected.byteLength === 10,
+      'Admission lost ownership',
+    )
+    controller.abort(reason)
+    assert((await queued) === reason, 'Queued buffer lost its abort reason')
+    await blocked.readable.cancel()
+    for (const format of lib.formats) {
+      const input = original.slice(0, 130001)
+      const settings = { ...options, format }
+      const packing = lib.compress(input, settings)
+      input.fill(0)
+      const packed = await packing
+      assert(
+        same(await lib.decompress(packed, settings), original.subarray(0, input.length)),
+        'Invalid buffer snapshot',
+      )
+      const failure = await rejects(
+        lib.decompress(packed, { ...settings, maxOutputBytes: input.length - 1 }),
+        /maxOutputBytes/,
+      )
+      assert(failure instanceof RangeError, 'Missing buffer limit')
+    }
+  } finally {
+    await workerPool.close()
+  }
+}

@@ -1,37 +1,57 @@
 name: Build and test
 
 on:
-  pull_request:
-    branches: [main]
+  push:
+    branches: [dev]
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
   group: compression-test-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name != 'release' }}
 
 jobs:
   verify:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    env:
+      BROWSERS: ${{ github.event_name == 'release' && 'chromium firefox webkit' || 'chromium' }}
+      COMPRESSION_TARBALL: ${{ github.workspace }}/compression.tgz
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          fetch-depth: ${{ github.event_name == 'release' && '0' || '1' }}
+      - name: Check the release tag and main history
+        if: github.event_name == 'release'
+        shell: bash
+        run: |
+          git rev-list --first-parent origin/main | grep -Fx "$GITHUB_SHA" ||
+            { echo "::error::Tag a commit on main."; exit 1; }
+          jq -e '.name == "@works42/compression" and ("v" + .version) == env.GITHUB_REF_NAME' package.json
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'
           cache: npm
       - run: npm ci
       - run: make toolchain
-      - run: npx playwright install --with-deps chromium
       - run: npm run format:check
       - run: npm run build
       - run: npm run check
       - run: npm run test:wasm
       - run: npm run test:node
-      - run: npm run test:browser -- --project=chromium
       - run: npm run test:stream
       - run: npm run check:package
+      - run: npx playwright install --with-deps ${{ env.BROWSERS }}
+      - run: npm run test:browser -- --project ${{ env.BROWSERS }}
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: github.event_name == 'release'
+        with:
+          name: compression-package
+          path: ${{ env.COMPRESSION_TARBALL }}
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
